@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>经济全球化之路</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            text-align: center;
+            color: #ffcc00;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .subtitle {
+            text-align: center;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .stats-panel, .actions-panel {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        .stats-panel h2, .actions-panel h2 {
+            border-bottom: 2px solid #ffcc00;
+            padding-bottom: 5px;
+            margin-top: 0;
+        }
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+        .progress-bar {
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 50%;
+            transition: width 0.5s;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+        }
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .event-log {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            height: 200px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        .event {
+            padding: 8px;
+            margin-bottom: 5px;
+            border-left: 3px solid #ffcc00;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .game-over {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        .restart-btn {
+            background: #4CAF50;
+            margin-top: 20px;
+        }
+        .phase-indicator {
+            text-align: center;
+            font-size: 18px;
+            margin: 10px 0;
+            color: #ffcc00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>经济全球化之路</h1>
+        <div class="subtitle">从本土企业到全球领导者的经营模拟</div>
+        
+        <div class="phase-indicator" id="phaseIndicator">当前阶段：国内市场发展</div>
+        
+        <div class="game-area">
+            <div class="stats-panel">
+                <h2>企业状态</h2>
+                <div class="stat-item">
+                    <span>资金:</span>
+                    <span id="money">1000</span> 万元
+                </div>
+                <div class="stat-item">
+                    <span>技术能力:</span>
+                    <span id="tech">50</span>
+                </div>
+                <div class="stat-item">
+                    <span>市场份额:</span>
+                    <span id="marketShare">5</span>%
+                </div>
+                <div class="stat-item">
+                    <span>品牌声誉:</span>
+                    <span id="reputation">30</span>
+                </div>
+                <div class="stat-item">
+                    <span>可持续发展指数:</span>
+                    <span id="sustainability">40</span>
+                </div>
+                <div class="stat-item">
+                    <span>国际合作:</span>
+                    <span id="cooperation">20</span>
+                </div>
+                
+                <h3>产业链完整度</h3>
+                <div class="progress-bar">
+                    <div class="progress" id="supplyChainProgress" style="width: 30%;"></div>
+                </div>
+                
+                <h3>数字化转型</h3>
+                <div class="progress-bar">
+                    <div class="progress" id="digitalProgress" style="width: 20%;"></div>
+                </div>
+            </div>
+            
+            <div class="actions-panel">
+                <h2>决策行动</h2>
+                <button class="btn" id="btnTech">技术研发 (花费: 200万)</button>
+                <button class="btn" id="btnMarket">市场拓展 (花费: 150万)</button>
+                <button class="btn" id="btnSupply">完善产业链 (花费: 300万)</button>
+                <button class="btn" id="btnDigital">数字化转型 (花费: 250万)</button>
+                <button class="btn" id="btnCoop">国际合作 (花费: 400万)</button>
+                <button class="btn" id="btnGreen">可持续发展 (花费: 200万)</button>
+                <button class="btn" id="btnNext">下一季度</button>
+            </div>
+        </div>
+        
+        <div class="event-log" id="eventLog">
+            <div class="event">游戏开始！你是一家中国科技企业的CEO，目标是带领企业发展成为全球领先企业。</div>
+            <div class="event">当前阶段：国内市场发展。请通过技术研发和市场拓展建立基础。</div>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <h2 id="gameOverTitle">游戏结束</h2>
+            <p id="gameOverMessage"></p>
+            <button class="btn restart-btn" id="restartBtn">重新开始</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        const gameState = {
+            money: 1000,
+            tech: 50,
+            marketShare: 5,
+            reputation: 30,
+            sustainability: 40,
+            cooperation: 20,
+            supplyChain: 30,
+            digital: 20,
+            quarter: 1,
+            phase: 1, // 1: 国内市场, 2: 国际合作, 3: 全球领导
+            gameOver: false
+        };
+
+        // DOM 元素
+        const moneyEl = document.getElementById('money');
+        const techEl = document.getElementById('tech');
+        const marketShareEl = document.getElementById('marketShare');
+        const reputationEl = document.getElementById('reputation');
+        const sustainabilityEl = document.getElementById('sustainability');
+        const cooperationEl = document.getElementById('cooperation');
+        const supplyChainProgressEl = document.getElementById('supplyChainProgress');
+        const digitalProgressEl = document.getElementById('digitalProgress');
+        const eventLogEl = document.getElementById('eventLog');
+        const gameOverEl = document.getElementById('gameOver');
+        const gameOverTitleEl = document.getElementById('gameOverTitle');
+        const gameOverMessageEl = document.getElementById('gameOverMessage');
+        const phaseIndicatorEl = document.getElementById('phaseIndicator');
+
+        // 按钮
+        const btnTech = document.getElementById('btnTech');
+        const btnMarket = document.getElementById('btnMarket');
+        const btnSupply = document.getElementById('btnSupply');
+        const btnDigital = document.getElementById('btnDigital');
+        const btnCoop = document.getElementById('btnCoop');
+        const btnGreen = document.getElementById('btnGreen');
+        const btnNext = document.getElementById('btnNext');
+        const restartBtn = document.getElementById('restartBtn');
+
+        // 更新UI
+        function updateUI() {
+            moneyEl.textContent = gameState.money;
+            techEl.textContent = gameState.tech;
+            marketShareEl.textContent = gameState.marketShare;
+            reputationEl.textContent = gameState.reputation;
+            sustainabilityEl.textContent = gameState.sustainability;
+            cooperationEl.textContent = gameState.cooperation;
+            supplyChainProgressEl.style.width = gameState.supplyChain + '%';
+            digitalProgressEl.style.width = gameState.digital + '%';
+            
+            // 更新阶段指示器
+            let phaseText = "";
+            if (gameState.phase === 1) {
+                phaseText = "国内市场发展";
+            } else if (gameState.phase === 2) {
+                phaseText = "国际合作阶段";
+            } else {
+                phaseText = "全球领导阶段";
+            }
+            phaseIndicatorEl.textContent = `当前阶段：${phaseText}`;
+            
+            // 检查游戏结束条件
+            checkGameOver();
+        }
+
+        // 添加事件日志
+        function addEvent(message) {
+            const eventElement = document.createElement('div');
+            eventElement.className = 'event';
+            eventElement.textContent = `第${gameState.quarter}季度: ${message}`;
+            eventLogEl.appendChild(eventElement);
+            eventLogEl.scrollTop = eventLogEl.scrollHeight;
+        }
+
+        // 检查游戏结束条件
+        function checkGameOver() {
+            if (gameState.money <= 0) {
+                gameOverTitleEl.textContent = "游戏结束 - 破产";
+                gameOverMessageEl.textContent = "你的企业因资金链断裂而破产。请更加谨慎地管理财务。";
+                gameOverEl.style.display = 'block';
+                gameState.gameOver = true;
+                return;
+            }
+            
+            if (gameState.quarter >= 20) {
+                if (gameState.marketShare >= 30 && gameState.cooperation >= 80 && gameState.sustainability >= 70) {
+                    gameOverTitleEl.textContent = "恭喜！游戏胜利";
+                    gameOverMessageEl.textContent = "你成功将企业发展为全球领先企业，实现了经济全球化与可持续发展！";
+                } else {
+                    gameOverTitleEl.textContent = "游戏结束";
+                    gameOverMessageEl.textContent = "你未能实现全球领导地位。请更加注重国际合作与可持续发展。";
+                }
+                gameOverEl.style.display = 'block';
+                gameState.gameOver = true;
+                return;
+            }
+            
+            // 检查阶段升级
+            if (gameState.phase === 1 && gameState.marketShare >= 15 && gameState.tech >= 70) {
+                gameState.phase = 2;
+                addEvent("恭喜！你的企业已具备国际竞争力，进入国际合作阶段。");
+            } else if (gameState.phase === 2 && gameState.cooperation >= 60 && gameState.sustainability >= 60) {
+                gameState.phase = 3;
+                addEvent("恭喜！你的企业已成为全球领导者，进入全球领导阶段。");
+            }
+        }
+
+        // 技术研发
+        btnTech.addEventListener('click', function() {
+            if (gameState.gameOver) return;
+            
+            if (gameState.money >= 200) {
+                gameState.money -= 200;
+                gameState.tech += Math.floor(Math.random() * 10) + 10;
+                addEvent("技术研发投入成功，技术能力显著提升。");
+                updateUI();
+            } else {
+                addEvent("资金不足，无法进行技术研发。");
+            }
+        });
+
+        // 市场拓展
+        btnMarket.addEventListener('click', function() {
+            if (gameState.gameOver) return;
+            
+            if (gameState.money >= 150) {
+                gameState.money -= 150;
+                gameState.marketShare += Math.floor(Math.random() * 3) + 1;
+                gameState.reputation += Math.floor(Math.random() * 5) + 3;
+                addEvent("市场拓展成功，市场份额和品牌声誉提升。");
+                updateUI();
+            } else {
+                addEvent("资金不足，无法进行市场拓展。");
+            }
+        });
+
+        // 完善产业链
+        btnSupply.addEventListener('click', function() {
+            if (gameState.gameOver) return;
+            
+            if (gameState.money >= 300) {
+                gameState.money -= 300;
+                gameState.supplyChain += Math.floor(Math.random() * 10) + 5;
+                gameState.tech += Math.floor(Math.random() * 5) + 3;
+                addEvent("产业链完善成功，生产效率和技术能力提升。");
+                updateUI();
+            } else {
+                addEvent("资金不足，无法完善产业链。");
+            }
+        });
+
+        // 数字化转型
+        btnDigital.addEventListener('click', function() {
+            if (gameState.gameOver) return;
+            
+            if (gameState.money >= 250) {
+                gameState.money -= 250;
+                gameState.digital += Math.floor(Math.random() * 10) + 5;
+                gameState.marketShare += Math.floor(Math.random() * 2) + 1;
+                addEvent("数字化转型成功，运营效率和市场份额提升。");
+                updateUI();
+            } else {
+                addEvent("资金不足，无法进行数字化转型。");
+            }
+        });
+
+        // 国际合作
+        btnCoop.addEventListener('click', function() {
+            if (gameState.gameOver) return;
+            
+            if (gameState.phase < 2) {
+                addEvent("当前阶段不适合国际合作，请先在国内市场建立坚实基础。");
+                return;
+            }
+            
+            if (gameState.money >= 400) {
+                gameState.money -= 400;
+                gameState.cooperation += Math.floor(Math.random() * 10) + 8;
+                gameState.reputation += Math.floor(Math.random() * 8) + 5;
+                addEvent("国际合作成功，企业声誉和国际影响力提升。");
+                updateUI();
+            } else {
+                addEvent("资金不足，无法开展国际合作。");
+            }
+        });
+
+        // 可持续发展
+        btnGreen.addEventListener('click', function() {
+            if (gameState.gameOver) return;
+            
+            if (gameState.money >= 200) {
+                gameState.money -= 200;
+                gameState.sustainability += Math.floor(Math.random() * 10) + 8;
+                gameState.reputation += Math.floor(Math.random() * 5) + 3;
+                addEvent("可持续发展投入成功，企业社会责任和声誉提升。");
+                updateUI();
+            } else {
+                addEvent("资金不足，无法进行可持续发展投资。");
+            }
+        });
+
+        // 下一季度
+        btnNext.addEventListener('click', function() {
+            if (gameState.gameOver) return;
+            
+            gameState.quarter++;
+            
+            // 季度收入
+            const revenue = Math.floor(
+                gameState.marketShare * 10 + 
+                gameState.tech * 2 + 
+                gameState.cooperation * 3 +
+                gameState.sustainability * 1.5
+            );
+            
+            gameState.money += revenue;
+            
+            addEvent(`季度收入: ${revenue}万元。总收入: ${gameState.money}万元。`);
+            
+            // 随机事件
+            const events = [
+                { 
+                    message: "国内市场需求增长，市场份额小幅提升。", 
+                    effect: () => gameState.marketShare += 1 
+                },
+                { 
+                    message: "技术突破带来竞争优势，技术能力提升。", 
+                    effect: () => gameState.tech += 5 
+                },
+                { 
+                    message: "国际合作伙伴增加，国际合作水平提升。", 
+                    effect: () => gameState.cooperation += 5 
+                },
+                { 
+                    message: "可持续发展举措获得认可，可持续发展指数提升。", 
+                    effect: () => gameState.sustainability += 5 
+                },
+                { 
+                    message: "市场竞争加剧，品牌声誉受到影响。", 
+                    effect: () => gameState.reputation -= 5 
+                },
+                { 
+                    message: "供应链出现问题，产业链完整度下降。", 
+                    effect: () => gameState.supplyChain -= 5 
+                }
+            ];
+            
+            const randomEvent = events[Math.floor(Math.random() * events.length)];
+            addEvent(randomEvent.message);
+            randomEvent.effect();
+            
+            // 确保数值不会低于最小值
+            gameState.reputation = Math.max(0, gameState.reputation);
+            gameState.supplyChain = Math.max(0, gameState.supplyChain);
+            
+            updateUI();
+        });
+
+        // 重新开始游戏
+        restartBtn.addEventListener('click', function() {
+            gameState.money = 1000;
+            gameState.tech = 50;
+            gameState.marketShare = 5;
+            gameState.reputation = 30;
+            gameState.sustainability = 40;
+            gameState.cooperation = 20;
+            gameState.supplyChain = 30;
+            gameState.digital = 20;
+            gameState.quarter = 1;
+            gameState.phase = 1;
+            gameState.gameOver = false;
+            
+            eventLogEl.innerHTML = '';
+            addEvent("游戏重新开始！你是一家中国科技企业的CEO，目标是带领企业发展成为全球领先企业。");
+            addEvent("当前阶段：国内市场发展。请通过技术研发和市场拓展建立基础。");
+            
+            gameOverEl.style.display = 'none';
+            updateUI();
+        });
+
+        // 初始化游戏
+        updateUI();
+    </script>
+</body>
+</html>
